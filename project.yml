@@ -1,0 +1,26 @@
+# 独立画中画字幕 App（Xcode / XcodeGen 工程配置）
+name: Sub
+options:
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGNING_IDENTITY: ""
+    MARKETING_VERSION: "1.5"
+    CURRENT_PROJECT_VERSION: "6"
+    GENERATE_INFOPLIST_FILE: "YES"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Sub:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.example.callcaptions
+      INFOPLIST_FILE: Info.plist
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
