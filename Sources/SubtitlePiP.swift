@@ -343,6 +343,7 @@ final class SubtitlePiP: NSObject, ObservableObject, AVPictureInPictureControlle
 
     func stop(reason: String? = nil) {
         armed = false
+        stopSilence()
         wantImmediateStart = false
         immediateStartAttempts = 0
         sessionStartedAt = nil
@@ -367,6 +368,37 @@ final class SubtitlePiP: NSObject, ObservableObject, AVPictureInPictureControlle
         } catch {
             print("[sub-pip] audio session error: \(error.localizedDescription)")
         }
+        if armed || isPiPActive { startSilence() }
+    }
+
+    // 挂了电话 App 在后台被冻住、收不到「已结束」→ 小窗开着时一直放听不见的静音，保持后台运行
+    private var silencePlayer: AVAudioPlayer?
+
+    private func startSilence() {
+        if silencePlayer == nil {
+            silencePlayer = try? AVAudioPlayer(data: Self.silentWav())
+            silencePlayer?.numberOfLoops = -1
+            silencePlayer?.volume = 0
+        }
+        if silencePlayer?.isPlaying != true { silencePlayer?.play() }
+    }
+
+    private func stopSilence() {
+        silencePlayer?.stop()
+    }
+
+    private static func silentWav() -> Data {
+        let rate: UInt32 = 8000, samples: UInt32 = 8000
+        let dataSize = samples * 2
+        var d = Data()
+        func u32(_ v: UInt32) { var x = v.littleEndian; d.append(Data(bytes: &x, count: 4)) }
+        func u16(_ v: UInt16) { var x = v.littleEndian; d.append(Data(bytes: &x, count: 2)) }
+        d.append(contentsOf: Array("RIFF".utf8)); u32(36 + dataSize)
+        d.append(contentsOf: Array("WAVEfmt ".utf8)); u32(16); u16(1); u16(1)
+        u32(rate); u32(rate * 2); u16(2); u16(16)
+        d.append(contentsOf: Array("data".utf8)); u32(dataSize)
+        d.append(Data(count: Int(dataSize)))
+        return d
     }
 
     private func setupPiPControllerIfPossible() {
@@ -889,6 +921,7 @@ final class SubtitlePiP: NSObject, ObservableObject, AVPictureInPictureControlle
         activePiPShape = nil
         isPiPActive = false
         armed = false
+        stopSilence()
         wantImmediateStart = false
         immediateStartAttempts = 0
         sessionStartedAt = nil
