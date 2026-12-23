@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-13
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -15,6 +15,11 @@ jobs:
 
       - name: Generate Xcode project
         run: xcodegen generate
+
+      - name: Select Xcode
+        run: |
+          ls /Applications/Xcode*.app || true
+          sudo xcode-select -p
 
       - name: Build
         run: |
@@ -28,7 +33,7 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             ARCHS=arm64 \
-            | tail -20
+            | tail -30
 
       - name: Package IPA
         run: |
