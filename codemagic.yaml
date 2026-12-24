@@ -1,0 +1,32 @@
+workflows:
+  ios-build:
+    name: Build IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Build
+        script: |
+          xcodebuild build \
+            -project Sub.xcodeproj \
+            -scheme Sub \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ARCHS=arm64
+      - name: Package IPA
+        script: |
+          APP=$(find build -name "*.app" -type d | head -1)
+          mkdir -p Payload
+          cp -r "$APP" Payload/
+          zip -r Sub.ipa Payload
+    artifacts:
+      - Sub.ipa
